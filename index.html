@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fireworks for You ❤️</title>
+
+<style>
+html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: black;
+    height: 100%;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+}
+
+#textBox {
+    position: fixed;
+    bottom: 18%;
+    width: 100%;
+    text-align: center;
+    color: white;
+    font-size: 26px;
+    font-weight: 500;
+    opacity: 0;
+    transition: opacity 2s ease;
+    padding: 0 10px;
+}
+</style>
+</head>
+
+<body>
+<canvas id="canvas"></canvas>
+<div id="textBox"></div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+window.addEventListener("resize", () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
+
+const fireworks = [];
+const particles = [];
+
+function vibrate() {
+    if (navigator.vibrate) navigator.vibrate(60);
+}
+
+class Firework {
+    constructor(x, y, heart = false) {
+        this.x = x;
+        this.y = y;
+        this.color = `hsl(${Math.random() * 360}, 100%, 60%)`;
+        this.heart = heart;
+        this.explode();
+    }
+
+    explode() {
+        const count = this.heart ? 120 : 180;
+        for (let i = 0; i < count; i++) {
+            let angle, speed;
+
+            if (this.heart) {
+                const t = Math.random() * Math.PI * 2;
+                const r = 18 * (1 - Math.sin(t));
+                angle = t;
+                speed = r * 0.6;
+            } else {
+                angle = Math.random() * Math.PI * 2;
+                speed = Math.random() * 6 + 4;
+            }
+
+            particles.push(new Particle(
+                this.x,
+                this.y,
+                Math.cos(angle) * speed,
+                Math.sin(angle) * speed,
+                this.color
+            ));
+        }
+        vibrate();
+    }
+}
+
+class Particle {
+    constructor(x, y, vx, vy, color) {
+        this.x = x;
+        this.y = y;
+        this.vx = vx;
+        this.vy = vy;
+        this.alpha = 1;
+        this.color = color;
+    }
+
+    update() {
+        this.vx *= 0.98;
+        this.vy *= 0.98;
+        this.vy += 0.03;
+        this.x += this.vx;
+        this.y += this.vy;
+        this.alpha -= 0.012;
+    }
+
+    draw() {
+        ctx.globalAlpha = this.alpha;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, 2.6, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+    }
+}
+
+function launchFirework() {
+    const x = Math.random() * canvas.width;
+    const y = Math.random() * canvas.height * 0.6;
+    const heart = Math.random() > 0.5;
+    fireworks.push(new Firework(x, y, heart));
+}
+
+function animate() {
+    ctx.fillStyle = "rgba(0,0,0,0.18)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    particles.forEach((p, i) => {
+        p.update();
+        p.draw();
+        if (p.alpha <= 0) particles.splice(i, 1);
+    });
+
+    requestAnimationFrame(animate);
+}
+
+animate();
+
+// Intense continuous fireworks
+const fireInterval = setInterval(launchFirework, 380);
+
+// Stop after 30 seconds
+setTimeout(() => clearInterval(fireInterval), 30000);
+
+// 💬 Text fade typing
+const messages = [
+    "Baby you did very good today",
+    "I'm so proud of you baby",
+    "I love you",
+    "Mwah take rest baby"
+];
+
+let index = 0;
+const textBox = document.getElementById("textBox");
+
+function showText() {
+    if (index >= messages.length) return;
+    textBox.style.opacity = 0;
+    setTimeout(() => {
+        textBox.textContent = messages[index];
+        textBox.style.opacity = 1;
+        index++;
+        setTimeout(showText, 5000);
+    }, 1200);
+}
+
+setTimeout(showText, 6000);
+</script>
+</body>
+</html>
